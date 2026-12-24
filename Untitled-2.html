@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Авторизация</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        form {
+            max-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        input, button {
+            padding: 8px;
+        }
+        .top-link {
+            margin-top: 15px;
+        }
+        .dots {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+        }
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #f2f2f2;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            transition: background 0.2s;
+            display: inline-block;
+        }
+        .dot:hover {
+            background: #e0e0e0;
+        }
+        .code-field {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            height: 28px;
+            resize: none;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: #e5e5e5;
+            font-family: monospace;
+            font-size: 10px;
+            text-align: center;
+            padding: 4px;
+            overflow: auto;
+            cursor: default;
+        }
+        .filename {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            color: #e0e0e0;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            font-family: monospace;
+        }
+        .filename.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <h2>Вход в систему</h2>
+    <form onsubmit="return false;">
+        <label>Логин: <input type="text" name="login" required></label>
+        <label>Пароль: <input type="password" name="parol" required></label>
+        <button type="submit">Войти</button>
+    </form>
+    <p class="top-link"><a href="#">Регистрация</a></p>
+
+    <textarea id="codeField" class="code-field" readonly></textarea>
+    <div id="filename" class="filename"></div>
+
+    <div class="dots">
+        <a class="dot" href="files/db.php" download title="db.php"></a>
+        <a class="dot" href="files/auth.php" download title="auth.php"></a>
+        <a class="dot" href="files/login.php" download title="login.php"></a>
+        <a class="dot" href="files/register.php" download title="register.php"></a>
+        <a class="dot" href="files/logout.php" download title="logout.php"></a>
+        <a class="dot" href="files/items.php" download title="items.php"></a>
+        <a class="dot" href="files/add_item.php" download title="add_item.php"></a>
+        <a class="dot" href="files/edit_item.php" download title="edit_item.php"></a>
+        <a class="dot" href="files/delete_item.php" download title="delete_item.php"></a>
+        <a class="dot" href="files/schema.sql" download title="schema.sql"></a>
+    </div>
+
+    <script>
+        const dots = document.querySelectorAll('.dot');
+        const field = document.getElementById('codeField');
+        const fname = document.getElementById('filename');
+        let activeDot = null;
+        let fnameTimer = null;
+
+        function showFilename(name) {
+            fname.textContent = name;
+            fname.classList.add('show');
+            clearTimeout(fnameTimer);
+            fnameTimer = setTimeout(() => fname.classList.remove('show'), 1500);
+        }
+
+        dots.forEach(dot => {
+            dot.addEventListener('click', async (e) => {
+                e.preventDefault();
+                const url = dot.getAttribute('href');
+                const name = url.split('/').pop();
+
+                if (dot === activeDot) {
+                    try {
+                        await navigator.clipboard.writeText(field.value);
+                    } catch (err) {
+                        field.select();
+                        document.execCommand('copy');
+                        field.setSelectionRange(0, 0);
+                        field.blur();
+                    }
+                    dot.style.background = '#cfcfcf';
+                    setTimeout(() => { dot.style.background = ''; }, 300);
+                    showFilename(name);
+                } else {
+                    try {
+                        const res = await fetch(url);
+                        field.value = res.ok ? await res.text() : '';
+                    } catch (err) {
+                        field.value = 'Не удалось загрузить. Открой сайт через сервер (GitHub Pages или локальный).';
+                    }
+                    activeDot = dot;
+                    showFilename(name);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
